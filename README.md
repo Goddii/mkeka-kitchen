@@ -1,167 +1,144 @@
-# 🍛 Mkeka Kitchen — Premium Kenyan Catering Web App
+# Mkeka Kitchen: Kenyan Catering Website & Booking Platform
 
-A full-stack food-ordering web app inspired by glassmorphism kitchen UIs: a floating
-dish hero with bold typography, a bottom dish carousel, chef info cards, guest
-checkout with a simulated M-Pesa STK push, WhatsApp order summaries, and a custom
-React admin panel.
+A full-stack catering site that turns visitors into priced, structured event bookings. Clients build a quote in about two minutes and see an instant estimate. The caterer works every lead from one admin pipeline.
 
-**Currency:** Kenyan Shillings (KES) · **Payment:** M-Pesa (placeholder STK push) ·
-**Stack:** React 18 (Vite, JavaScript) + Tailwind + Framer Motion · Flask + SQLAlchemy + JWT
+> **Demo project.** Mkeka Kitchen is a fictional business. Reviews, figures and images are sample content.
 
----
+**Stack:** React 18 (Vite) · Tailwind · Framer Motion · Flask · SQLAlchemy · JWT · PostgreSQL/SQLite
+**Currency:** KES · **Payments:** M-Pesa (simulated STK push; Daraja integration planned)
 
-## ✨ Features
-
-- **Hero experience** — floating dish plate, `#1 Most loved dish` badge, two-line
-  staggered dish name, "Play video" + "Order food" buttons, morphing accent blob
-  behind the plate that re-colors per dish.
-- **10 seeded Kenyan dishes** (Nyama Choma, Pilau ya Biriyani, Samaki wa Kupaka,
-  Kuku Paka, Mutura Platter, Githeri Deluxe, Ugali & Sukuma, Mukimo, Chapati &
-  Ndengu, Mandazi & Chai) + 3 drinks, with chefs, ratings, likes and Swahili/English bios.
-- **Dish carousel** — active dish as a white pill, others as circles; auto-rotates
-  every 7s (pauses on hover); left-edge vertical pagination dots.
-- **Info card** — Overview / Ingredients tabs with cross-fade, rating pill, chef
-  block, like/dislike (likes persist to the API).
-- **Cart & checkout** — slide-out cart drawer, 4-step checkout (Delivery → Review →
-  M-Pesa → Done). Guest checkout with `+254` phone validation. Event date + special
-  notes for catering. Prices are recomputed **server-side**.
-- **M-Pesa placeholder** — realistic STK push simulation with a generated
-  transaction reference, stored on the order.
-- **WhatsApp integration** — structured order summary (`*Mkeka Kitchen Order #12* …`),
-  deep links for mobile (`whatsapp://`) and desktop (`web.whatsapp.com`), plus a
-  "Copy summary" fallback.
-- **Admin panel** (`/admin`) — dashboard stats, dish CRUD with accent-color picker
-  and image preview, order management with status flow
-  `pending → paid → preparing → delivered`, and a "Reset demo data" re-seed button.
-- **Design system** — low-chrome, poster-on-the-wall theme: pure white cards with
-  a soft shadow only (`bg-white`, `shadow-[0_12px_32px_rgba(0,0,0,0.08)]`, no border,
-  no blur) over a real bright kitchen photo (`public/kitchen.jpg`). Dark charcoal ink
-  text (`#26262b`), warm off-white wall (`#f4f3f1`), the 10 rotating Kenyan accent
-  colors used only as small badge fills + a faint background blob, Framer Motion
-  throughout, lazy images, `React.memo` carousel items, gzip-compressed API.
+Product docs: [PRD](docs/PRD.md) · [Gap analysis](docs/GAP-ANALYSIS.md) · [Image brief](docs/IMAGE-PROMPTS.md)
 
 ---
 
-## 🚀 Quick start
+## Features
 
-### 1. Backend (Flask)
+**For clients**
+- **Hero stage:** rotating signature dishes with an editorial title, chef card and dish selector
+- **Quote builder** (`/plan`): event type, date, venue, guests, service style, package and extras, with a **live server-side estimate**, a date-availability check and a 50% deposit figure. On submit it creates a lead with a reference (e.g. `MK-2026-0001`) and a pre-filled WhatsApp message
+- **Packages** with per-guest pricing (Kawaida, Sherehe, Karamu)
+- **Services, how it works, gallery** (filter and lightbox), **testimonials, FAQ, contact form**
+- **Platter ordering:** menu, cart and 4-step checkout with simulated M-Pesa and a WhatsApp summary; guests can reopen their order page using their phone number
+
+**For the caterer** (`/admin`)
+- **Leads pipeline:** `new → contacted → quoted → deposit_paid → confirmed → completed / lost`, with internal notes and one-click WhatsApp or call
+- **Events calendar:** month view of booked and pending events
+- Dashboard (pipeline value, new requests, upcoming events), dish CRUD, order status flow
+- REST endpoints for packages, gallery and testimonials CRUD
+
+**Production hardening**
+- Refuses to start in production with default secrets, SQLite or wildcard CORS
+- Rate limits on login, registration, orders, leads, contact and likes
+- Server-side validation with length and quantity caps; prices are always computed on the server
+- Demo admin and "reset demo data" only when `DEMO_MODE=true`
+- Security headers (API and Vercel), code-split routes, error boundary, reduced-motion support
+
+---
+
+## Quick start
+
+### Backend (Flask, port 5001)
 
 ```bash
 cd backend
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-cp .env .env.example      # already has sane dev defaults
-.venv/bin/python app.py   # serves on http://localhost:5001
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python app.py
 ```
 
-On first run the database is created and seeded automatically (13 dishes + admin user).
-> Port **5001** is used to avoid clashes with other local services; the Vite dev
-> proxy forwards `/api` to it.
+The database is created and seeded on first run: 13 dishes, 3 packages, gallery, testimonials and the demo admin.
 
-### 2. Frontend (Vite + React)
+### Frontend (Vite, port 5173)
 
 ```bash
 cd frontend
 npm install
-npm run dev               # http://localhost:5173
+npm run dev
 ```
 
-Open http://localhost:5173 — the `/api` proxy talks to Flask, so no CORS config needed.
+Vite proxies `/api` to Flask, so no CORS setup is needed locally.
 
-### 3. Demo admin credentials
+### Demo admin
 
-| Role  | Phone            | Password   |
-| ----- | ---------------- | ---------- |
-| Admin | `+254 700 000 000` | `admin123` |
-
-Admin panel: http://localhost:5173/admin
+| Phone | Password |
+|-------|----------|
+| `0700 000 000` | `admin123` |
 
 ---
 
-## 🧪 Verify the API
+## Tests
 
 ```bash
-curl http://localhost:5001/api/health
-curl http://localhost:5001/api/dishes?category=main
-curl -X POST http://localhost:5001/api/auth/login \
-  -H 'Content-Type: application/json' \
-  -d '{"phone":"0700000000","password":"admin123"}'
+cd backend && .venv/bin/python -m pytest --cov=.   # 51 tests, ~94% coverage
+cd frontend && npm test                             # 15 tests
 ```
+
+CI (`.github/workflows/ci.yml`) runs both suites and the production build on every push.
 
 ---
 
-## 📦 Project structure
+## Deploying
 
-```
-.
-├── backend/                 # Flask API
-│   ├── app.py               # app factory, CORS, gzip, seeding
-│   ├── config.py            # env config (SQLite default / Postgres override)
-│   ├── models.py            # User, Dish, Order
-│   ├── seed_data.py         # 13 dishes + admin user
-│   └── routes/
-│       ├── auth.py          # register / login (+254 validation)
-│       ├── dishes.py        # listing, detail, like
-│       ├── orders.py        # create (guest ok), payment, WhatsApp summary
-│       └── admin.py         # stats, dish CRUD, order mgmt, reseed
-├── frontend/                # Vite + React app (pure JavaScript)
-│   ├── public/dishes/       # real food photos (JPEG, fetched from Unsplash)
-│   ├── scripts/fetch_dish_photos.py
-│   └── src/
-│       ├── components/      # Hero, InfoCard, DishCarousel, CartDrawer,
-│       │                    # CheckoutModal, WhatsAppButton, BottomNav, ...
-│       ├── context/         # AuthContext, CartContext
-│       ├── hooks/           # useDishes, useCart, useAuth
-│       └── pages/           # Home, Menu, OrderSuccess, Login, Admin
-├── .env.example
-└── README.md
-```
+| Part | Host | Config |
+|------|------|--------|
+| API | Render (free) | `render.yaml` (gunicorn `wsgi:app`) |
+| Database | Neon or Supabase Postgres | `DATABASE_URL` |
+| Frontend | Vercel | `frontend/vercel.json` (SPA rewrites, CSP, caching) |
+
+1. Create a Postgres database and copy its URL.
+2. On Render, create a Blueprint from this repo. Set `DATABASE_URL`, and set `CORS_ORIGINS` to the Vercel URL.
+3. On Vercel, import the repo with root `frontend/`. Set `VITE_API_URL=https://<render-app>.onrender.com/api`.
+4. If the API is not on `*.onrender.com`, update `connect-src` in `frontend/vercel.json`.
+5. Replace the placeholder domain in `public/robots.txt` and `public/sitemap.xml`.
+6. For a real client: set `DEMO_MODE=false`, `ADMIN_PHONE`/`ADMIN_PASSWORD`, and `VITE_DEMO_MODE=false`.
+
+See `.env.example` for every variable.
 
 ---
 
-## 🔌 API reference
+## API reference
 
-| Method | Endpoint                          | Auth   | Description                              |
-| ------ | --------------------------------- | ------ | ---------------------------------------- |
-| POST   | `/api/auth/register`              | —      | Create account (phone, name, password)   |
-| POST   | `/api/auth/login`                 | —      | Login → JWT                              |
-| GET    | `/api/dishes?category=&search=`   | —      | List dishes with filters                 |
-| GET    | `/api/dishes/<id>`                | —      | Dish detail                              |
-| POST   | `/api/dishes/<id>/like`           | —      | Bump likes                               |
-| POST   | `/api/orders`                     | JWT*   | Create order (guest OK; server prices)   |
-| GET    | `/api/orders`                     | JWT    | Own order history                        |
-| GET    | `/api/orders/<id>`                | JWT*   | Order detail (owner/admin)               |
-| POST   | `/api/orders/<id>/payment`        | JWT*   | Confirm M-Pesa payment (placeholder)     |
-| POST   | `/api/orders/<id>/whatsapp`       | JWT*   | Build WhatsApp summary + deep links      |
-| GET    | `/api/admin/stats`                | Admin  | Dashboard stats                          |
-| GET    | `/api/admin/dishes`               | Admin  | All dishes                               |
-| POST   | `/api/admin/dishes`               | Admin  | Create dish                              |
-| PUT    | `/api/admin/dishes/<id>`          | Admin  | Update dish                              |
-| DELETE | `/api/admin/dishes/<id>`          | Admin  | Delete dish                              |
-| GET    | `/api/admin/orders?status=&date=` | Admin  | All orders, filterable                   |
-| PUT    | `/api/admin/orders/<id>`          | Admin  | Update order status                      |
-| POST   | `/api/admin/seed`                 | Admin  | Reset demo dishes                        |
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| GET | `/api/catering/config` | — | Event types, service styles, add-ons, zones, deposit % |
+| GET | `/api/packages` | — | Active packages |
+| POST | `/api/quotes/estimate` | — | Itemised estimate |
+| GET | `/api/availability?date=` | — | Whether a date can take another event |
+| POST | `/api/leads` | — | Create event quote request |
+| POST | `/api/contact` | — | Contact message |
+| GET | `/api/gallery?event_type=` · `/api/testimonials` | — | Public content |
+| POST | `/api/auth/register` · `/api/auth/login` | — | Phone + password auth → JWT |
+| GET | `/api/dishes?category=&search=` · `/api/dishes/<id>` | — | Menu |
+| POST/DELETE | `/api/dishes/<id>/like` | — | Like / unlike |
+| POST | `/api/orders` | JWT* | Platter order (server-priced) |
+| GET | `/api/orders/<id>?phone=` | JWT* | Order detail (owner, admin, or guest with phone) |
+| POST | `/api/orders/<id>/payment` · `/whatsapp` | JWT* | Simulated M-Pesa · WhatsApp summary |
+| GET/PUT | `/api/admin/leads[/<id>]` | Admin | Leads pipeline |
+| GET | `/api/admin/events?month=YYYY-MM` · `/api/admin/catering-stats` | Admin | Calendar · dashboard |
+| CRUD | `/api/admin/packages` · `/gallery` · `/testimonials` · `/dishes` | Admin | Content management |
+| GET/PUT | `/api/admin/orders` · `/api/admin/stats` | Admin | Orders |
+| POST | `/api/admin/seed` | Admin | Reset demo data (demo mode only) |
 
-`JWT*` = optional — guests can place orders without an account.
+`JWT*` = optional; guests can use these endpoints without an account.
 
 ---
 
-## 🖼️ Images & configuration
+## Project structure
 
-- **Kitchen background** — set in `frontend/src/index.css` (`--kitchen-bg`); the
-  bundled photo lives at `frontend/public/kitchen.jpg`. Swap in your own photo URL.
-- **Dish images** — real food photos (JPEG) live in `frontend/public/dishes/`
-  (re-fetch with `python3 frontend/scripts/fetch_dish_photos.py`). The DB stores
-  `image_url`, so migrating to a CDN later is a config change, not a code change.
-  Change photos from the admin panel by pasting an image URL.
-- **WhatsApp number** — `BUSINESS_WHATSAPP` in `backend/.env`.
-
-## 🚢 Going to production
-
-1. Set `DATABASE_URL` to PostgreSQL in `backend/.env`.
-2. Change `SECRET_KEY` / `JWT_SECRET_KEY` and `BUSINESS_WHATSAPP`.
-3. Build the frontend (`npm run build`) and serve `frontend/dist` from any static
-   host; point `VITE_API_URL` at your Flask deployment (gunicorn suggested).
-4. Replace the M-Pesa placeholder with the real Safaricom Daraja STK Push flow —
-   the `Order.mpesa_transaction_id` / status model is already in place.
-5. `flask db init/migrate/upgrade` (Flask-Migrate is installed) once the schema evolves.
+```
+backend/
+  app.py, wsgi.py          app factory · gunicorn entry
+  config.py                env config + production safety checks
+  catering_config.py       event types, add-ons, zones, deposit rules
+  pricing.py               quote estimator (single source of truth)
+  validation.py            input validation helpers
+  models.py                User, Dish, Order, Package, Lead, GalleryItem, Testimonial
+  routes/                  auth, dishes, orders, catering, admin, admin_catering
+  tests/                   pytest suite
+frontend/src/
+  pages/                   Home, PlanEvent, Menu, OrderSuccess, Login, Admin (+ admin/ tabs)
+  components/landing/      sections below the hero
+  components/plan/         quote builder steps, validation, estimate hook
+  content/catering.js      marketing copy
+docs/                      PRD, gap analysis, image brief
+```

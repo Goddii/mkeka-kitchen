@@ -1,0 +1,30 @@
+# Render Blueprint for the Flask API. Frontend deploys separately (frontend/vercel.json).
+# Database: use Neon or Supabase Postgres and paste its URL into DATABASE_URL.
+services:
+  - type: web
+    name: mkeka-kitchen-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --workers 2 --bind 0.0.0.0:$PORT --access-logfile -
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: APP_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false # e.g. https://mkeka-kitchen.vercel.app
+      - key: BUSINESS_WHATSAPP
+        value: "254700000000"
+      - key: DELIVERY_FEE
+        value: "200"

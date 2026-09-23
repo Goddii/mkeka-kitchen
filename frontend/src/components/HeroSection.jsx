@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Package } from "lucide-react";
+import { CalendarHeart, Package } from "lucide-react";
+import { Link } from "react-router-dom";
 import { splitName } from "../utils/format";
 
 const EASE = [0.43, 0.13, 0.23, 0.96];
@@ -43,11 +44,12 @@ export default function HeroSection({ dish, onOrder }) {
           transition={{ duration: 0.5, ease: EASE }}
           className="shrink-0"
         >
-          <div className="relative h-[220px] w-[220px] sm:h-[280px] sm:w-[280px] lg:h-[340px] lg:w-[340px]">
+          <div className="relative h-[220px] w-[220px] sm:h-[260px] sm:w-[260px] lg:h-[300px] lg:w-[300px]">
             <img
               src={dish.image_url}
               alt={dish.name}
-              className="relative z-10 h-full w-full rounded-full object-cover shadow-lg"
+              fetchpriority="high"
+              className="relative z-10 h-full w-full rounded-full object-cover shadow-[0_24px_40px_-12px_rgba(28,25,23,0.35)]"
             />
           </div>
         </motion.div>
@@ -88,6 +90,13 @@ export default function HeroSection({ dish, onOrder }) {
             variants={line}
             className="mt-8 flex flex-wrap items-center justify-center gap-6 lg:justify-start"
           >
+            <Link
+              to="/plan"
+              className="group flex items-center gap-2 py-1 text-sm font-semibold text-ink transition hover:opacity-60"
+            >
+              <CalendarHeart className="h-[18px] w-[18px] transition group-hover:-rotate-6" />
+              Plan my event
+            </Link>
             <button
               onClick={onOrder}
               className="group flex items-center gap-2 py-1 text-sm font-semibold text-ink transition hover:opacity-60"

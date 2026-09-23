@@ -1,8 +1,33 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bookmark, Heart, Star } from "lucide-react";
+import { Heart, Star } from "lucide-react";
 import { api } from "../api/client";
 import { useToast } from "./Toast";
+
+const LIKES_KEY = "mkeka_liked_dishes";
+
+function readLiked() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(LIKES_KEY) || "[]"));
+  } catch {
+    return new Set();
+  }
+}
+
+function writeLiked(ids) {
+  try {
+    localStorage.setItem(LIKES_KEY, JSON.stringify([...ids]));
+  } catch {
+    /* storage unavailable (private mode) — likes still work for this visit */
+  }
+}
+
+/** Readable text colour for a hex background. */
+function inkOn(hex) {
+  const n = parseInt((hex || "#B8960E").slice(1), 16);
+  const luminance = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return luminance > 0.6 ? "#1C1917" : "#FAF7F2";
+}
 
 const EASE = [0.43, 0.13, 0.23, 0.96];
 
@@ -14,19 +39,37 @@ const tabAnim = {
 
 export default function InfoCard({ dish }) {
   const [tab, setTab] = useState("overview");
-  const [liked, setLiked] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [liked, setLiked] = useState(() => (dish ? readLiked().has(dish.id) : false));
+  const [likeCount, setLikeCount] = useState(dish?.likes ?? 0);
+  const [busy, setBusy] = useState(false);
   const { toast } = useToast();
 
   if (!dish) return null;
 
-  const likeCount = dish.likes + (liked ? 1 : 0);
-
-  const handleLike = () => {
-    setLiked((v) => !v);
-    api.post(`/dishes/${dish.id}/like`).catch(() => {});
-    if (!liked) toast("Asante! Like recorded.");
+  const handleLike = async () => {
+    if (busy) return;
+    const next = !liked;
+    setBusy(true);
+    setLiked(next);
+    try {
+      const { data } = next
+        ? await api.post(`/dishes/${dish.id}/like`)
+        : await api.delete(`/dishes/${dish.id}/like`);
+      setLikeCount(data.likes);
+      const ids = readLiked();
+      if (next) ids.add(dish.id);
+      else ids.delete(dish.id);
+      writeLiked(ids);
+      if (next) toast("Asante! Like recorded.");
+    } catch {
+      setLiked(!next);
+      toast("Couldn't save your like. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
+
+  const accent = dish.accent_color || "#B8960E";
 
   return (
     <motion.aside
@@ -65,11 +108,15 @@ export default function InfoCard({ dish }) {
           {tab === "overview" ? (
             <motion.div key="overview" {...tabAnim} transition={{ duration: 0.25 }}>
               {/* Rating — single consistent treatment */}
-              <span className="inline-flex flex-col items-center rounded-card bg-cream px-4 pb-2 pt-3">
+              <span
+                className="inline-flex flex-col items-center rounded-card px-4 pb-2 pt-3 transition-colors duration-500"
+                style={{ backgroundColor: accent, color: inkOn(accent) }}
+                aria-label={`Rated ${dish.rating.toFixed(1)} out of 5`}
+              >
                 <span className="text-4xl font-bold leading-none tracking-tight">
                   {dish.rating.toFixed(1)}
                 </span>
-                <Star className="mt-1 h-3.5 w-3.5 text-gold" fill="currentColor" />
+                <Star aria-hidden="true" className="mt-1 h-3.5 w-3.5" fill="currentColor" />
               </span>
 
               {/* Chef */}
@@ -79,8 +126,8 @@ export default function InfoCard({ dish }) {
               <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-mist">
                 {dish.chef_venue}
               </p>
-              <p className="mt-3 text-base leading-relaxed text-stone">
-                {dish.description}
+              <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-stone">
+                {dish.chef_bio || dish.description}
               </p>
             </motion.div>
           ) : (
@@ -105,23 +152,19 @@ export default function InfoCard({ dish }) {
       <div className="flex items-center justify-between border-t border-black/5 px-6 py-3.5">
         <button
           onClick={handleLike}
+          disabled={busy}
+          aria-pressed={liked}
+          aria-label={liked ? "Remove like" : "Like this dish"}
           className={`flex items-center gap-2 text-sm font-semibold transition hover:opacity-70 ${
             liked ? "text-gold" : "text-stone"
           }`}
         >
           <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} />
-          {likeCount.toLocaleString()}
+          {likeCount.toLocaleString()} likes
         </button>
-        <button
-          onClick={() => setSaved((v) => !v)}
-          aria-label="Save dish"
-          aria-pressed={saved}
-          className={`flex h-8 w-8 items-center justify-center rounded-full transition hover:opacity-70 ${
-            saved ? "text-ink" : "text-mist"
-          }`}
-        >
-          <Bookmark className={`h-4 w-4 ${saved ? "fill-current" : ""}`} />
-        </button>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-mist">
+          #{dish.rank} most loved
+        </span>
       </div>
     </motion.aside>
   );

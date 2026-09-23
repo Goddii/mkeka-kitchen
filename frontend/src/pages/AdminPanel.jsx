@@ -3,7 +3,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   Banknote,
+  CalendarDays,
   ChefHat,
+  Inbox,
   ClipboardList,
   LayoutDashboard,
   Loader2,
@@ -22,7 +24,10 @@ import { api, apiError } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/Toast";
 import { formatKES } from "../utils/format";
-import { BRAND_GOLD } from "../constants";
+import { BRAND_GOLD, IS_DEMO } from "../constants";
+import CateringStats from "./admin/CateringStats";
+import EventsTab from "./admin/EventsTab";
+import LeadsTab from "./admin/LeadsTab";
 
 const STATUSES = ["pending", "paid", "preparing", "delivered"];
 
@@ -225,6 +230,8 @@ export default function AdminPanel() {
           <div className="mt-6 space-y-4">
             <input
               className="field"
+              aria-label="Phone number"
+              autoComplete="username"
               placeholder="Phone (e.g. 0700 000 000)"
               value={loginPhone}
               onChange={(e) => setLoginPhone(e.target.value)}
@@ -232,6 +239,8 @@ export default function AdminPanel() {
             <input
               type="password"
               className="field"
+              aria-label="Password"
+              autoComplete="current-password"
               placeholder="Password"
               value={loginPassword}
               onChange={(e) => setLoginPassword(e.target.value)}
@@ -243,9 +252,11 @@ export default function AdminPanel() {
               {loginBusy && <Loader2 className="h-4 w-4 animate-spin" />}
               Enter admin panel
             </button>
-            <p className="text-center text-[11px] text-mist">
-              Demo: +254 700 000 000 / admin123
-            </p>
+            {IS_DEMO && (
+              <p className="text-center text-[11px] text-mist">
+                Demo: +254 700 000 000 / admin123
+              </p>
+            )}
           </div>
         </motion.form>
       </div>
@@ -270,6 +281,8 @@ export default function AdminPanel() {
   // ---- Main admin UI ---------------------------------------------------------
   const tabs = [
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { key: "leads", label: "Leads", icon: Inbox },
+    { key: "events", label: "Events", icon: CalendarDays },
     { key: "dishes", label: "Dishes", icon: UtensilsCrossed },
     { key: "orders", label: "Orders", icon: Package },
   ];
@@ -287,7 +300,7 @@ export default function AdminPanel() {
               <ChefHat className="h-7 w-7 text-gold" /> Admin Panel
             </h1>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {tabs.map((t) => (
               <button
                 key={t.key}
@@ -304,8 +317,14 @@ export default function AdminPanel() {
         </div>
 
         {/* ---------------- Dashboard ---------------- */}
+        {tab === "leads" && <LeadsTab />}
+        {tab === "events" && <EventsTab />}
+
         {tab === "dashboard" && (
           <div className="mt-8">
+            <h2 className="mb-3 text-sm font-bold uppercase tracking-[0.1em] text-mist">Catering</h2>
+            <CateringStats onOpenTab={setTab} />
+            <h2 className="mb-3 mt-8 text-sm font-bold uppercase tracking-[0.1em] text-mist">Platter orders</h2>
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {statCards.map((card) => (
                 <motion.div
@@ -337,7 +356,7 @@ export default function AdminPanel() {
                     }}
                     className="card !rounded-card px-4 py-2.5 text-left transition hover:bg-black/[0.03]"
                   >
-                    <span className="block text-lg font-bold capitalize">{stats.by_status[s] ?? 0}</span>
+                    <span className="block text-lg font-bold capitalize">{stats?.by_status?.[s] ?? 0}</span>
                     <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-mist">{s}</span>
                   </button>
                 ))}

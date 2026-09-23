@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import { useDishes } from "../hooks/useDishes";
 import { useCart } from "../context/CartContext";
 import { useToast } from "../components/Toast";
 import BackgroundLayers from "../components/BackgroundLayers";
-import ForegroundIsland from "../components/ForegroundIsland";
+import LandingSections from "../components/landing/LandingSections";
 import TopBar from "../components/TopBar";
 import HeroSection from "../components/HeroSection";
 import InfoCard from "../components/InfoCard";
@@ -46,13 +46,16 @@ export default function HomePage() {
   }, [dish, addItem, toast, setDrawerOpen]);
 
   return (
-    <div className="relative min-h-[100dvh]">
+    <div className="relative">
       <BackgroundLayers />
 
       <main
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        className="relative z-10 min-h-[100dvh] pb-44 lg:h-[100dvh] lg:pb-0"
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+        aria-label="Featured dishes"
+        className="relative z-10 min-h-[100dvh] pb-10 lg:h-[100dvh] lg:min-h-[640px] lg:pb-0"
       >
         <div className="mx-auto flex h-full max-w-7xl flex-col items-center px-5 pt-20 lg:relative lg:flex-row lg:items-start lg:gap-8 lg:px-8 lg:pt-0">
           {/* Top-right controls */}
@@ -86,26 +89,16 @@ export default function HomePage() {
               dishes={dishes}
               activeIndex={activeIndex}
               onSelect={handleSelect}
-              className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[92px] lg:absolute lg:bottom-16 lg:left-1/2 lg:-translate-x-1/2"
+              className="relative mt-10 w-full max-w-md lg:absolute lg:bottom-20 lg:left-1/2 lg:mt-0 lg:w-auto lg:max-w-none lg:-translate-x-1/2"
             />
           )}
 
           {/* Bottom nav — quiet utility bar */}
-          <BottomNav className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-6 lg:absolute lg:bottom-4 lg:left-1/2 lg:-translate-x-1/2" />
+          <BottomNav className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-4 lg:absolute lg:bottom-5 lg:left-1/2 lg:-translate-x-1/2" />
         </div>
       </main>
 
-      {/* Foreground island — overlaps info card and carousel for depth */}
-      <ForegroundIsland />
-
-      {/* Page load fade-in */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8 }}
-        className="pointer-events-none fixed inset-0 z-30"
-        aria-hidden="true"
-      />
+      <LandingSections />
     </div>
   );
 }

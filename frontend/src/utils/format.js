@@ -30,3 +30,23 @@ export function splitName(name) {
   if (spaceIndex === -1) return ["", name];
   return [name.slice(0, spaceIndex), name.slice(spaceIndex + 1)];
 }
+
+/** Format an ISO date (YYYY-MM-DD) as "Sat, 14 Nov 2026". */
+export function formatDate(iso) {
+  if (!iso) return "";
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+/** Local YYYY-MM-DD for today + n days (used for date input bounds). */
+export function isoDaysFromNow(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}

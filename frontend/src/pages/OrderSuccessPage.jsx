@@ -16,9 +16,12 @@ export default function OrderSuccessPage() {
   const [order, setOrder] = useState(location.state?.order || null);
 
   useEffect(() => {
-    if (!isAuthed || order) return;
+    if (order) return;
+    // Guests prove ownership with the phone number saved at checkout.
+    const guestPhone = localStorage.getItem("mkeka_guest_phone");
+    if (!isAuthed && !guestPhone) return;
     api
-      .get(`/orders/${id}`)
+      .get(`/orders/${id}`, { params: isAuthed ? {} : { phone: guestPhone } })
       .then(({ data }) => setOrder(data.order))
       .catch(() => {});
   }, [id, isAuthed, order]);

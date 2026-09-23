@@ -54,6 +54,22 @@
   }
 }
 
+/* Hero stage backdrop. Mobile fills the screen; desktop keeps the reference crop.
+   Swap --kitchen-bg for the generated kitchen (docs/IMAGE-PROMPTS.md, group A). */
+.kitchen-stage {
+  background-color: var(--wall-tone);
+  background-image: var(--kitchen-bg);
+  background-size: cover;
+  background-position: 70% bottom;
+  background-repeat: no-repeat;
+}
+@media (min-width: 1024px) {
+  .kitchen-stage {
+    background-size: 120% auto;
+    background-position: 40% center;
+  }
+}
+
 /* Background — quiet stage, not the interface.
    Blurred and warmed so the user notices food, not the kitchen. */
 .kitchen-bg {
@@ -90,4 +106,26 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Woven mkeka motif — placeholder for images and brand texture.
+   Replaced by /generated/f/mkeka-texture.jpg once available. */
+.mkeka-placeholder {
+  background-color: #efe7da;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(184, 150, 14, 0.10) 0 6px, transparent 6px 18px),
+    repeating-linear-gradient(0deg, rgba(196, 110, 80, 0.08) 0 6px, transparent 6px 18px);
+}
+
+.section-kicker {
+  @apply text-[11px] font-semibold uppercase tracking-[0.2em] text-gold;
+}
+.section-title {
+  @apply font-serif text-4xl font-medium leading-[1.05] tracking-tight text-ink md:text-5xl;
+}
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-pill bg-ink px-6 py-3 text-sm font-semibold text-ivory transition hover:bg-ink/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:opacity-50;
+}
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-pill border border-ink/15 px-6 py-3 text-sm font-semibold text-ink transition hover:border-ink/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold;
 }
