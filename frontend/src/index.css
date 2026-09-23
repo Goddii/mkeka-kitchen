@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Quiet kitchen interior — the background should support, not dominate.
+     Use kitchen-reference.jpg: warm tones, large negative space, no distracting objects. */
+  --kitchen-bg: url("/kitchen-reference.jpg");
+  --wall-tone: #d6cfc4;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply font-sans text-ink antialiased;
+    background-color: var(--wall-tone);
+  }
+  input,
+  textarea,
+  select {
+    @apply outline-none;
+  }
+}
+
+@layer components {
+  /* Mkeka card — warm surface, subtle depth, clean radius.
+     No glass, no blur, no borders. Just quiet elevation. */
+  .card {
+    @apply rounded-card bg-ivory shadow-card;
+  }
+
+  /* Mkeka surface — for nested containers within cards */
+  .surface {
+    @apply rounded-card bg-cream;
+  }
+
+  /* Mkeka field — form input with subtle depth */
+  .field {
+    @apply w-full rounded-field border border-black/10 bg-white px-4 py-3 text-sm text-ink shadow-field transition placeholder:text-mist focus:border-ink/20;
+  }
+  .field-label {
+    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-stone;
+  }
+
+  /* Scrollbar hide */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Background — quiet stage, not the interface.
+   Blurred and warmed so the user notices food, not the kitchen. */
+.kitchen-bg {
+  background-color: var(--wall-tone);
+  background-image: var(--kitchen-bg);
+  background-size: 120% auto;
+  background-position: 40% center;
+  background-repeat: no-repeat;
+}
+
+/* The hero name treatment — editorial typography.
+   LINE 1: thin serif, uppercase, tracked
+   LINE 2: heavy sans, uppercase, tight */
+.hero-name-serif {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  letter-spacing: 0.085em;
+  line-height: 1.08;
+}
+.hero-name-black {
+  font-family: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 0.98;
+}
+
+/* Honor reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+backend/.venv/
+backend/mkeka.db
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Env files (keep .env.example)
+.env
+backend/.env
+frontend/.env
+
+# OS / editor
+.DS_Store
+*.log
+
+# Local tooling
+graphify-out/
+.coverage
+htmlcov/
+.pytest_cache/
+frontend/coverage/
