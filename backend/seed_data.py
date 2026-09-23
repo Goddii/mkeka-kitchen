@@ -232,22 +232,36 @@ DISHE = {
     },
 }
 
-ADMIN_PHONE = "254700000000"
-ADMIN_PASSWORD = "admin123"
+DEMO_ADMIN_PHONE = "254700000000"
+DEMO_ADMIN_PASSWORD = "admin123"
 ADMIN_NAME = "Mkeka Admin"
 
 
-def seed_if_empty():
-    """Seed demo dishes + admin user when the database is empty."""
+def _admin_credentials(config):
+    """Demo credentials in demo mode, otherwise ADMIN_PHONE/ADMIN_PASSWORD from env (or none)."""
+    if config.get("DEMO_MODE"):
+        return DEMO_ADMIN_PHONE, DEMO_ADMIN_PASSWORD
+    phone, password = config.get("ADMIN_PHONE"), config.get("ADMIN_PASSWORD")
+    if phone and password:
+        return phone, password
+    return None, None
+
+
+def seed_if_empty(config):
+    """Seed demo dishes, catering content and an admin user when the database is empty."""
+    from seed_catering import seed_catering
+    from validation import normalize_phone
+
     if Dish.query.count() == 0:
         for data in DISHE.values():
             db.session.add(Dish(**data))
-        print("  ✓ Seeded 13 demo dishes")
 
-    if User.query.count() == 0:
-        admin = User(phone=ADMIN_PHONE, name=ADMIN_NAME, is_admin=True)
-        admin.set_password(ADMIN_PASSWORD)
+    seed_catering()
+
+    phone, password = _admin_credentials(config)
+    if phone and not User.query.filter_by(is_admin=True).first():
+        admin = User(phone=normalize_phone(phone) or phone, name=ADMIN_NAME, is_admin=True)
+        admin.set_password(password)
         db.session.add(admin)
-        print(f"  ✓ Created admin user {ADMIN_PHONE} / {ADMIN_PASSWORD}")
 
     db.session.commit()

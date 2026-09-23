@@ -120,3 +120,151 @@ class Order(db.Model):
             "delivery_date": self.delivery_date.isoformat() if self.delivery_date else None,
             "special_notes": self.special_notes,
         }
+
+
+# --------------------------------------------------------------------------
+# Catering
+# --------------------------------------------------------------------------
+class Package(db.Model):
+    """A per-head catering package (e.g. Kawaida, Sherehe, Karamu)."""
+
+    __tablename__ = "packages"
+
+    id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(60), unique=True, nullable=False)
+    name = db.Column(db.String(80), nullable=False)
+    tagline = db.Column(db.String(160))
+    description = db.Column(db.Text)
+    price_per_head = db.Column(db.Float, nullable=False)  # KES
+    min_guests = db.Column(db.Integer, default=50)
+    menu_items = db.Column(db.JSON, default=list)  # ["Pilau", "Beef stew", ...]
+    inclusions = db.Column(db.JSON, default=list)  # ["Chafing dishes", ...]
+    image_url = db.Column(db.String(500))
+    is_featured = db.Column(db.Boolean, default=False)
+    is_active = db.Column(db.Boolean, default=True)
+    sort_order = db.Column(db.Integer, default=0)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "slug": self.slug,
+            "name": self.name,
+            "tagline": self.tagline,
+            "description": self.description,
+            "price_per_head": self.price_per_head,
+            "min_guests": self.min_guests,
+            "menu_items": self.menu_items or [],
+            "inclusions": self.inclusions or [],
+            "image_url": self.image_url,
+            "is_featured": self.is_featured,
+            "is_active": self.is_active,
+            "sort_order": self.sort_order,
+        }
+
+
+class Lead(db.Model):
+    """An event quote request or a general contact message."""
+
+    __tablename__ = "leads"
+
+    id = db.Column(db.Integer, primary_key=True)
+    reference = db.Column(db.String(20), unique=True, index=True)
+    kind = db.Column(db.String(20), default="event")  # event | general
+    status = db.Column(db.String(20), default="new", index=True)
+
+    name = db.Column(db.String(100), nullable=False)
+    phone = db.Column(db.String(20), nullable=False)
+    email = db.Column(db.String(120))
+    organisation = db.Column(db.String(120))
+    message = db.Column(db.Text)
+
+    event_type = db.Column(db.String(30))
+    event_date = db.Column(db.Date, index=True)
+    venue = db.Column(db.String(200))
+    zone = db.Column(db.String(30))
+    guests = db.Column(db.Integer)
+    service_style = db.Column(db.String(20))
+    package_id = db.Column(db.Integer, db.ForeignKey("packages.id"), nullable=True)
+    add_ons = db.Column(db.JSON, default=list)
+    estimate = db.Column(db.JSON)  # snapshot of pricing.estimate_quote()
+    estimate_total = db.Column(db.Float)
+
+    admin_notes = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=utcnow)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
+
+    package = db.relationship("Package")
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "reference": self.reference,
+            "kind": self.kind,
+            "status": self.status,
+            "name": self.name,
+            "phone": self.phone,
+            "email": self.email,
+            "organisation": self.organisation,
+            "message": self.message,
+            "event_type": self.event_type,
+            "event_date": self.event_date.isoformat() if self.event_date else None,
+            "venue": self.venue,
+            "zone": self.zone,
+            "guests": self.guests,
+            "service_style": self.service_style,
+            "package": self.package.to_dict() if self.package else None,
+            "add_ons": self.add_ons or [],
+            "estimate": self.estimate,
+            "estimate_total": self.estimate_total,
+            "admin_notes": self.admin_notes,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+        }
+
+
+class GalleryItem(db.Model):
+    __tablename__ = "gallery_items"
+
+    id = db.Column(db.Integer, primary_key=True)
+    image_url = db.Column(db.String(500), nullable=False)
+    caption = db.Column(db.String(200))
+    event_type = db.Column(db.String(30))
+    sort_order = db.Column(db.Integer, default=0)
+    is_published = db.Column(db.Boolean, default=True)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "image_url": self.image_url,
+            "caption": self.caption,
+            "event_type": self.event_type,
+            "sort_order": self.sort_order,
+            "is_published": self.is_published,
+        }
+
+
+class Testimonial(db.Model):
+    __tablename__ = "testimonials"
+
+    id = db.Column(db.Integer, primary_key=True)
+    quote = db.Column(db.Text, nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    organisation = db.Column(db.String(120))
+    event_type = db.Column(db.String(30))
+    rating = db.Column(db.Integer, default=5)
+    is_sample = db.Column(db.Boolean, default=True)  # demo content, labelled in the UI
+    is_published = db.Column(db.Boolean, default=True)
+    sort_order = db.Column(db.Integer, default=0)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "quote": self.quote,
+            "name": self.name,
+            "organisation": self.organisation,
+            "event_type": self.event_type,
+            "rating": self.rating,
+            "is_sample": self.is_sample,
+            "is_published": self.is_published,
+            "sort_order": self.sort_order,
+        }

@@ -9,8 +9,10 @@ from flask import Flask, jsonify
 from flask_compress import Compress
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
+from werkzeug.middleware.proxy_fix import ProxyFix
 
-from config import Config
+from config import Config, validate_config
+from extensions import limiter
 from models import db
 from seed_data import seed_if_empty
 
@@ -49,23 +51,37 @@ def _migrate_schema():
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+    validate_config(app.config)
+
+    if app.config["IS_PRODUCTION"]:
+        # Behind Render/Railway's proxy: trust one hop for client IP (rate limits).
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
     db.init_app(app)
     JWTManager(app)
+    limiter.init_app(app)
     # CORS for API consumers; the frontend also uses a Vite dev proxy.
-    CORS(app, resources={r"/api/*": {"origins": "*"}})
+    CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
     # gzip compression for JSON payloads (performance requirement).
     Compress(app)
 
     from routes.admin import admin_bp
+    from routes.admin_catering import admin_catering_bp
     from routes.auth import auth_bp
+    from routes.catering import catering_bp
     from routes.dishes import dishes_bp
     from routes.orders import orders_bp
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(dishes_bp, url_prefix="/api")
     app.register_blueprint(orders_bp, url_prefix="/api")
+    app.register_blueprint(catering_bp, url_prefix="/api")
     app.register_blueprint(admin_bp, url_prefix="/api/admin")
+    app.register_blueprint(admin_catering_bp, url_prefix="/api/admin")
+
+    @app.errorhandler(429)
+    def rate_limited(_error):
+        return jsonify({"error": "Too many requests. Please wait a moment and try again."}), 429
 
     @app.get("/api/health")
     def health():
@@ -74,13 +90,13 @@ def create_app(config_class=Config):
     with app.app_context():
         db.create_all()
         _migrate_schema()  # add new columns to pre-existing databases
-        seed_if_empty()  # first-run seeding (idempotent)
+        seed_if_empty(app.config)  # first-run seeding (idempotent)
 
     return app
 
 
-app = create_app()
-
 if __name__ == "__main__":
+    # Development server only; production runs `gunicorn wsgi:app`.
     # 5001 avoids clashes with other local services; the Vite proxy targets this port.
-    app.run(host="0.0.0.0", port=5001, debug=True)
+    dev_app = create_app()
+    dev_app.run(host="127.0.0.1", port=5001, debug=not dev_app.config["IS_PRODUCTION"])

@@ -6,9 +6,14 @@ from flask import Blueprint, current_app, jsonify, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
 from urllib.parse import quote
 
+from extensions import limiter
 from models import Dish, Order, User, db
+from validation import ValidationError, clean_text, normalize_phone
 
 orders_bp = Blueprint("orders", __name__)
+
+MAX_LINE_ITEMS = 40
+MAX_QTY_PER_ITEM = 500
 
 
 def current_user():
@@ -26,7 +31,9 @@ def can_access_order(order, phone=None):
     user = current_user()
     if user and (user.id == order.user_id or user.is_admin):
         return True
-    return bool(phone and order.guest_phone and phone.strip() == order.guest_phone)
+    supplied = normalize_phone(phone)
+    stored = normalize_phone(order.guest_phone) or order.guest_phone
+    return bool(supplied and stored and supplied == stored)
 
 
 def parse_date(value):
@@ -59,6 +66,7 @@ def build_whatsapp_message(order):
 
 
 @orders_bp.post("/orders")
+@limiter.limit("10 per minute; 100 per day")
 @jwt_required(optional=True)
 def create_order():
     """POST /api/orders — create an order. Works for guests (no JWT).
@@ -69,17 +77,32 @@ def create_order():
     """
     data = request.get_json(silent=True) or {}
     raw_items = data.get("items") or []
-    if not raw_items:
+    if not isinstance(raw_items, list) or not raw_items:
         return jsonify({"error": "Your cart is empty."}), 400
+    if len(raw_items) > MAX_LINE_ITEMS:
+        return jsonify({"error": f"Orders are limited to {MAX_LINE_ITEMS} different items."}), 400
+    try:
+        guest_name = clean_text(data.get("guest_name"), "Name", 100)
+        address = clean_text(data.get("delivery_address"), "Delivery address", 300)
+        notes = clean_text(data.get("special_notes"), "Notes", 1000)
+    except ValidationError as err:
+        return jsonify({"error": str(err)}), 400
+    guest_phone = None
+    if data.get("guest_phone"):
+        guest_phone = normalize_phone(data.get("guest_phone"))
+        if not guest_phone:
+            return jsonify({"error": "Enter a valid Kenyan phone number."}), 400
 
     items_out = []
     subtotal = 0.0
     for entry in raw_items:
+        if not isinstance(entry, dict):
+            return jsonify({"error": "Invalid cart item."}), 400
         dish = db.session.get(Dish, entry.get("dish_id"))
         if not dish or not dish.is_available:
             return jsonify({"error": f"Dish #{entry.get('dish_id')} is not available."}), 400
         try:
-            qty = max(1, int(entry.get("qty", 1)))
+            qty = min(MAX_QTY_PER_ITEM, max(1, int(entry.get("qty", 1))))
         except (TypeError, ValueError):
             qty = 1
         subtotal += dish.price * qty
@@ -91,13 +114,13 @@ def create_order():
 
     order = Order(
         user_id=user.id if user else None,
-        guest_name=(data.get("guest_name") or "").strip() or (user.name if user else None),
-        guest_phone=(data.get("guest_phone") or "").strip() or (user.phone if user else None),
+        guest_name=guest_name or (user.name if user else None),
+        guest_phone=guest_phone or (user.phone if user else None),
         items=json.dumps(items_out),
         total_amount=total,
-        delivery_address=(data.get("delivery_address") or "").strip() or None,
+        delivery_address=address,
         delivery_date=parse_date(data.get("delivery_date")),
-        special_notes=(data.get("special_notes") or "").strip() or None,
+        special_notes=notes,
     )
     db.session.add(order)
     db.session.commit()
@@ -113,18 +136,18 @@ def list_orders():
 
 
 @orders_bp.get("/orders/<int:order_id>")
+@limiter.limit("30 per minute")
 @jwt_required(optional=True)
 def get_order(order_id):
+    """Owner/admin via JWT, or a guest via ?phone=<the order's phone>."""
     order = db.session.get(Order, order_id)
-    if not order:
-        return jsonify({"error": "Order not found."}), 404
-    user = current_user()
-    if user is None or (user.id != order.user_id and not user.is_admin):
+    if not order or not can_access_order(order, phone=request.args.get("phone")):
         return jsonify({"error": "Order not found."}), 404
     return jsonify({"order": order.to_dict()})
 
 
 @orders_bp.post("/orders/<int:order_id>/payment")
+@limiter.limit("10 per minute")
 @jwt_required(optional=True)
 def confirm_payment(order_id):
     """Simulated M-Pesa STK push confirmation. Stores the transaction id.
@@ -145,6 +168,7 @@ def confirm_payment(order_id):
 
 
 @orders_bp.post("/orders/<int:order_id>/whatsapp")
+@limiter.limit("20 per minute")
 @jwt_required(optional=True)
 def whatsapp_summary(order_id):
     """Build the structured message and return WhatsApp deep links.

@@ -2,31 +2,14 @@
 
 Protects: dashboard stats, dish CRUD, order management, demo reseed.
 """
-from functools import wraps
-
-from flask import Blueprint, jsonify, request
-from flask_jwt_extended import get_jwt_identity, jwt_required
+from flask import Blueprint, current_app, jsonify, request
 
 from models import Dish, Order, User, db
+from routes.guards import admin_required
 from seed_data import DISHE
+from seed_catering import seed_catering
 
 admin_bp = Blueprint("admin", __name__)
-
-
-def admin_required(fn):
-    @wraps(fn)
-    @jwt_required()
-    def wrapper(*args, **kwargs):
-        identity = get_jwt_identity()
-        try:
-            user = db.session.get(User, int(identity))
-        except (TypeError, ValueError):
-            user = None
-        if not user or not user.is_admin:
-            return jsonify({"error": "Admin access required."}), 403
-        return fn(*args, **kwargs)
-
-    return wrapper
 
 
 def dish_from_payload(payload, dish=None):
@@ -151,9 +134,12 @@ def admin_update_order(order_id):
 @admin_bp.post("/seed")
 @admin_required
 def reseed():
-    """Clear dishes and reseed the 10 Kenyan signature dishes + drinks."""
+    """Demo mode only: reset dishes, packages, gallery and testimonials."""
+    if not current_app.config.get("DEMO_MODE"):
+        return jsonify({"error": "Resetting data is disabled outside demo mode."}), 403
     Dish.query.delete()
     for data in DISHE.values():
         db.session.add(Dish(**data))
     db.session.commit()
+    seed_catering(reset=True)
     return jsonify({"ok": True, "seeded": len(DISHE)})

@@ -1,30 +1,15 @@
 """Authentication routes: register, login."""
-import re
-
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import create_access_token
 
+from extensions import limiter
 from models import User, db
+from validation import ValidationError, clean_email, clean_text, normalize_phone
 
 auth_bp = Blueprint("auth", __name__)
 
-# Kenyan mobile numbers: 0712..., +254712..., 254712..., 712...
-PHONE_RAW = re.compile(r"^(\+?254|0)?[71]\d{8}$")
-PHONE_NORMALIZED = re.compile(r"^254[71]\d{8}$")
-
-
-def normalize_phone(raw):
-    """Return a normalized +2547... style string, or None if invalid."""
-    p = (raw or "").strip().replace(" ", "").replace("-", "")
-    if not PHONE_RAW.match(p):
-        return None
-    if p.startswith("+"):
-        p = p[1:]
-    if p.startswith("0"):
-        p = "254" + p[1:]
-    if len(p) == 9:  # bare 712345678
-        p = "254" + p
-    return p if PHONE_NORMALIZED.match(p) else None
+MIN_PASSWORD_LENGTH = 8
+MAX_PASSWORD_LENGTH = 128
 
 
 def issue_token(user):
@@ -34,28 +19,32 @@ def issue_token(user):
 
 
 @auth_bp.post("/register")
+@limiter.limit("5 per minute; 30 per day")
 def register():
     data = request.get_json(silent=True) or {}
     phone = normalize_phone(data.get("phone", ""))
     if not phone:
         return jsonify({"error": "Enter a valid Kenyan phone number (e.g. 0712 345 678 or +254712345678)."}), 400
 
-    name = (data.get("name") or "").strip()
-    password = (data.get("password") or "").strip()
+    password = data.get("password") or ""
+    try:
+        name = clean_text(data.get("name"), "Name", 100, required=True)
+        email = clean_email(data.get("email"))
+    except ValidationError as err:
+        return jsonify({"error": str(err)}), 400
 
-    if not name:
-        return jsonify({"error": "Name is required to create an account."}), 400
-
-    if not password:
-        return jsonify({"error": "Password is required to create an account."}), 400
+    if not MIN_PASSWORD_LENGTH <= len(password) <= MAX_PASSWORD_LENGTH:
+        return jsonify({"error": f"Password must be at least {MIN_PASSWORD_LENGTH} characters."}), 400
 
     if User.query.filter_by(phone=phone).first():
         return jsonify({"error": "That phone number is already registered. Try logging in."}), 409
 
     user = User(phone=phone, name=name)
     user.set_password(password)
-    if data.get("email"):
-        user.email = data["email"].strip().lower()
+    if email:
+        if User.query.filter_by(email=email).first():
+            return jsonify({"error": "That email is already registered."}), 409
+        user.email = email
 
     db.session.add(user)
     db.session.commit()
@@ -63,6 +52,7 @@ def register():
 
 
 @auth_bp.post("/login")
+@limiter.limit("10 per minute; 100 per day")
 def login():
     data = request.get_json(silent=True) or {}
     phone = normalize_phone(data.get("phone", ""))
