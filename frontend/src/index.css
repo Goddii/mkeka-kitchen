@@ -55,16 +55,20 @@
 }
 
 /* Hero stage backdrop. Mobile fills the screen; desktop keeps the reference crop.
-   Swap --kitchen-bg for the generated kitchen (docs/IMAGE-PROMPTS.md, group A). */
+   Mobile uses the generated kitchen; desktop still uses --kitchen-bg until a
+   high-resolution generated desktop kitchen replaces it (docs/IMAGE-PROMPTS.md, group A). */
 .kitchen-stage {
   background-color: var(--wall-tone);
-  background-image: var(--kitchen-bg);
+  /* Ivory wash keeps the hero title legible over the busier portrait kitchen. */
+  background-image: linear-gradient(rgba(250, 247, 242, 0.62), rgba(250, 247, 242, 0.35)),
+    url("/generated/a/kitchen-mobile.jpg");
   background-size: cover;
-  background-position: 70% bottom;
+  background-position: center bottom;
   background-repeat: no-repeat;
 }
 @media (min-width: 1024px) {
   .kitchen-stage {
+    background-image: var(--kitchen-bg);
     background-size: 120% auto;
     background-position: 40% center;
   }

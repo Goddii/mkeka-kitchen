@@ -39,3 +39,20 @@ def test_admin_orders_stats_and_status_flow(client, admin_headers):
     assert moved.json["order"]["status"] == "preparing" and invalid.status_code == 400
     assert [o["id"] for o in listed] == [order["id"]]
     assert stats["total_orders"] == 1 and stats["by_status"]["preparing"] == 1
+
+
+def test_seeded_photo_paths_are_upgraded_but_custom_images_kept(app):
+    from models import Dish, db
+    from seed_data import IMAGE_UPGRADES, seed_if_empty
+
+    old, new = next(iter(IMAGE_UPGRADES.items()))
+    with app.app_context():
+        dishes = Dish.query.limit(2).all()
+        dishes[0].image_url = old
+        dishes[1].image_url = "/custom/photo.jpg"
+        db.session.commit()
+
+        seed_if_empty(app.config)
+
+        assert db.session.get(Dish, dishes[0].id).image_url == new
+        assert db.session.get(Dish, dishes[1].id).image_url == "/custom/photo.jpg"

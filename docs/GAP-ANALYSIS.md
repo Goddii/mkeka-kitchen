@@ -5,7 +5,8 @@ Audit date: 2026-09-23. Sources: the full source tree, `Mkeka-implementation-pro
 Legend: ✅ done · 🟡 partial · ❌ missing or wrong
 
 > **Progress update (2026-09-23, branch `feat/catering-core`):** done so far: git repo, catering API (packages, estimates, leads, availability, gallery, testimonials), admin leads pipeline and events calendar, the quote builder at `/plan`, landing sections, production hardening (config checks, rate limits, validation, demo gating, security headers), guest order lookup, like/unlike fix, removed `ForegroundIsland`, accent-coloured rating badge, chef bio, a legible bottom nav with **Plan my event** as the emphasised control, code-split routes, error boundary, SEO/OG/JSON-LD, Vercel and Render configs, CI, and tests (51 backend at ~94% coverage, 15 frontend).
-> **Still open:** generated images (plate cut-outs, kitchen background, gallery/services photos), OG image, Daraja M-Pesa, email/SMS notifications, quote PDF, admin UI for packages/gallery/testimonials (the API exists), Flask-Migrate, E2E tests, Lighthouse pass, and deploying.
+> **Images (round 1):** services, gallery, package, mobile-kitchen and 5 plate images are live (watermark cropped, ~1.1 MB total). 8 plates, the desktop kitchen and the mkeka texture need regenerating (see `docs/IMAGE-PROMPTS.md`, Round 2).
+> **Still open:** round-2 images, OG image, Daraja M-Pesa, email/SMS notifications, quote PDF, admin UI for packages/gallery/testimonials (the API exists), Flask-Migrate, E2E tests, Lighthouse pass, and deploying.
 
 ---
 

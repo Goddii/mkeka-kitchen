@@ -1,8 +1,31 @@
 # Mkeka Kitchen: Image Brief for MiMo
 
-35 images in 6 groups. Each entry gives the **filename** to save as, the **size/ratio**, and a **prompt** you can paste. Put finished files in `frontend/public/generated/<group>/`. I will handle cut-outs, compression (AVIF/WebP) and responsive sizes.
+35 images in 6 groups. Each entry gives the **filename** to save as, the **size/ratio**, and a **prompt** you can paste. Put finished files in `frontend/assets-src/<group>/` (not in git), then run `python3 frontend/scripts/process_images.py --clean`. It removes the watermark, crops and compresses the images, and writes them to `frontend/public/generated/`.
 
 **Priority order:** Group A and B first (they fix the hero), then C and D (catering sections), then E and F.
+
+## Round 2: images to regenerate (review of round 1, 2026-09-23)
+
+Round 1 is processed and live: services (c), gallery (d), packages (f), the mobile kitchen, and 5 plates (pilau, githeri, samaki, mango juice, chai). Every file carried a **pollinations.ai watermark**; the pipeline crops the bottom 6% to remove it. Two settings would help next time:
+
+- **Resolution:** request at least **1600 px** on the long side (round 1 came back at 686–1024 px). If the tool has a "no logo/watermark" option, turn it on.
+- **Name the food visually.** The model doesn't know Kenyan dish names, so describe what's on the plate.
+
+| File | Problem in round 1 | Prompt (use with the Group B prefix) |
+|------|--------------------|--------------------------------------|
+| `b/nyama-choma.png` | A red stew, not grilled meat | Chunks of charcoal-grilled goat meat with dark charred edges, piled on a round dark stone plate, a small heap of diced tomato-and-onion salad, lime wedges, a white maize-meal dome on the side |
+| `b/mutura-platter.png` | A grapefruit on a board | Thick round slices of dark brown grilled sausage on a wooden board, green chillies, a small bowl of tomato-onion salad, lemon wedge |
+| `b/ugali-sukuma.png` | Cauliflower on greens | A smooth white dome of firm maize porridge (ugali) on a square white plate, sautéed chopped dark-green collard greens beside it, a small bowl of beef stew |
+| `b/kuku-paka.png` | Dumplings | Chicken drumsticks and pieces in a smooth golden-yellow coconut curry sauce in a shallow white bowl, coriander leaves, white rice on the side |
+| `b/chapati-ndengu.png` | One thick pancake | Three thin folded golden flatbreads with brown blistered spots, beside a bowl of green lentil (mung bean) curry with coriander |
+| `b/mandazi-chai.png` | Unrecognisable | Six golden-brown fried triangular doughnuts on a white plate, a cup of milky tea on a saucer next to them |
+| `b/mukimo.png` | Not green | A mound of bright green mashed potato mixed with corn kernels and beans, on a grey stoneware plate, slices of beef stew beside it |
+| `b/dawa.png` | Lemons on a plate | Overhead of a short glass tumbler with ice cubes, lime wedges and golden honey, a wooden honey dipper beside it |
+| `a/kitchen-desktop.jpg` | Empty white room, 886 px | See Group A: plain light-grey wall filling the centre, refrigerator at the far left edge, white island with two black stools entering lower right, black cone pendant lamp on the right, oak floor. **2400×1800.** |
+| `f/mkeka-texture.jpg` | A room scene, not a texture | Flat top-down close-up of a woven sisal mat filling the entire frame edge to edge, beige with thin terracotta stripes, no objects, no shadows, even light |
+| `e/team.jpg` (optional) | 3 people, not Kenyan | Group of seven Kenyan caterers, men and women, black aprons over white shirts, in a commercial kitchen, smiling |
+
+Put the new files in `frontend/assets-src/<group>/` (replace the old ones, and remove them from `assets-src/_rejected/`), then run `python3 frontend/scripts/process_images.py --clean`. Tell me and I'll switch the remaining dishes over.
 
 ## Global style: add this to the end of every prompt
 

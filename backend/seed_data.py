@@ -63,7 +63,7 @@ DISHE = {
         "rating": 4.8,
         "chef_name": "Chef Amina",
         "chef_bio": "Swahili spice is my heritage. I toast pilau masala whole — cardamom, cinnamon, cloves — before every batch, just as my bibi taught me in Mombasa. Pika na upendo!",
-        "image_url": "/dishes/pilau-biriyani.jpg",
+        "image_url": "/generated/b/pilau-biriyani-640.webp",
         "chef_venue": "Mombasa Old Town",
         "accent_color": TERRACOTTA,
         "category": "main",
@@ -79,7 +79,7 @@ DISHE = {
         "rating": 4.5,
         "chef_name": "Chef Kamau",
         "chef_bio": "Githeri ni chakula cha bibi zetu, na mimi naiheshimu. My deluxe version gets smoked beef, ripe avocado and a splash of lime. Chakula cha jiko la zamani, with a modern twist.",
-        "image_url": "/dishes/githeri-deluxe.jpg",
+        "image_url": "/generated/b/githeri-deluxe-640.webp",
         "chef_venue": "Mathare Mama's Kitchen",
         "accent_color": MAASAI_RED,
         "category": "main",
@@ -111,7 +111,7 @@ DISHE = {
         "rating": 4.8,
         "chef_name": "Chef Zawadi",
         "chef_bio": "Coastal coconut mastery, baharini kweli. The fish is simmered slowly in madafu sauce with tamarind and pili pili until it falls apart. Serve with chapati and you'll dream of Mombasa.",
-        "image_url": "/dishes/samaki-kupaka.jpg",
+        "image_url": "/generated/b/samaki-kupaka-640.webp",
         "chef_venue": "Jumba la Madafu",
         "accent_color": TEAL_OCEAN,
         "category": "main",
@@ -192,7 +192,7 @@ DISHE = {
         "rating": 4.6,
         "chef_name": "Chef Zawadi",
         "chef_bio": "We press our juices to order. Mango from the coast, passion fruit from the highlands — blended fresh, the only way.",
-        "image_url": "/dishes/mango-juice.jpg",
+        "image_url": "/generated/b/mango-juice-640.webp",
         "chef_venue": "Kitui Fruit Stand",
         "accent_color": SUNSET_ORANGE,
         "category": "drink",
@@ -224,12 +224,19 @@ DISHE = {
         "rating": 4.5,
         "chef_name": "Chef Hassan",
         "chef_bio": "Masala chai is a ritual. I brew it strong, spice it boldly and serve it hot enough to wake you up. Chai iko tayari!",
-        "image_url": "/dishes/chai-masala.jpg",
+        "image_url": "/generated/b/chai-masala-640.webp",
         "chef_venue": "Tea House, Jogoo Road",
         "accent_color": EARTH_BROWN,
         "category": "drink",
         "likes": 502,
     },
+}
+
+# Seeded photos replaced by generated artwork. Applied to existing databases only
+# where the dish still uses the old seeded path, so admin-chosen images are kept.
+IMAGE_UPGRADES = {
+    f"/dishes/{slug}.jpg": f"/generated/b/{slug}-640.webp"
+    for slug in ("pilau-biriyani", "githeri-deluxe", "samaki-kupaka", "mango-juice", "chai-masala")
 }
 
 DEMO_ADMIN_PHONE = "254700000000"
@@ -258,6 +265,9 @@ def seed_if_empty(config):
             db.session.add(Dish(**data))
 
     seed_catering()
+
+    for old, new in IMAGE_UPGRADES.items():
+        Dish.query.filter_by(image_url=old).update({Dish.image_url: new})
 
     if not config.get("DEMO_MODE"):
         revoke_demo_admin(DEMO_ADMIN_PHONE, DEMO_ADMIN_PASSWORD)

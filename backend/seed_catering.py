@@ -64,7 +64,7 @@ PACKAGES = [
 ]
 
 GALLERY = [
-    ("/generated/d/gallery-01-buffet.jpg", "Wedding buffet, Karen", "wedding"),
+    ("/generated/d/gallery-01-buffet.jpg", "Stews on the fire before a Karen wedding", "wedding"),
     ("/generated/d/gallery-02-grill.jpg", "Live nyama choma station", "party"),
     ("/generated/d/gallery-03-canapes.jpg", "Canapés at a product launch", "corporate"),
     ("/generated/d/gallery-04-tent-dusk.jpg", "Garden reception at dusk", "wedding"),
