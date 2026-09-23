@@ -23,3 +23,6 @@ graphify-out/
 htmlcov/
 .pytest_cache/
 frontend/coverage/
+
+# Raw generated artwork (processed copies live in frontend/public/generated/)
+frontend/assets-src/
