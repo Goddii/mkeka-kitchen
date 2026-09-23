@@ -21,6 +21,7 @@ import { useToast } from "./Toast";
 import { formatKES, formatPhone } from "../utils/format";
 import { MPESA_SIM_DELAY } from "../constants";
 import WhatsAppButton from "./WhatsAppButton";
+import DemoNotice from "./DemoNotice";
 
 const STEPS = ["Delivery", "Review", "Payment", "Done"];
 const PHONE_RE = /^(\+?254|0)?[71]\d{8}$/;
@@ -197,6 +198,7 @@ export default function CheckoutModal() {
                       <div className="rounded-card bg-cream p-3 text-xs text-stone">
                         Guest checkout — no account needed. We'll remember your phone for next time.
                       </div>
+                      <DemoNotice />
                       <div>
                         <label className="field-label">Full name</label>
                         <div className="relative">

@@ -5,13 +5,14 @@ Run (development):
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
     .venv/bin/python app.py          # serves on http://localhost:5001
 """
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_compress import Compress
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import Config, validate_config
+from demo_data import purge_demo_submissions
 from extensions import limiter
 from models import db
 from seed_data import seed_if_empty
@@ -78,6 +79,12 @@ def create_app(config_class=Config):
     app.register_blueprint(catering_bp, url_prefix="/api")
     app.register_blueprint(admin_bp, url_prefix="/api/admin")
     app.register_blueprint(admin_catering_bp, url_prefix="/api/admin")
+
+    @app.before_request
+    def expire_demo_submissions():
+        # Cheap indexed delete; only runs for admin traffic in demo mode.
+        if app.config["DEMO_MODE"] and request.path.startswith("/api/admin/"):
+            purge_demo_submissions(app.config)
 
     @app.after_request
     def security_headers(response):

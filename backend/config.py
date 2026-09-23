@@ -47,6 +47,8 @@ class Config:
 
     # Public demo: seeds the demo admin and enables the "reset demo data" endpoint.
     DEMO_MODE = env_bool("DEMO_MODE", default=not IS_PRODUCTION)
+    # In demo mode, visitor submissions (leads, orders) are deleted after this many hours.
+    DEMO_RETENTION_HOURS = int(os.getenv("DEMO_RETENTION_HOURS", "24"))
 
     # Optional real admin account, created on first run when set.
     ADMIN_PHONE = os.getenv("ADMIN_PHONE", "")

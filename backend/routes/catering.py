@@ -52,7 +52,7 @@ def validate_quote(data):
     if not package or not package.is_active:
         raise ValidationError("Choose a package.")
 
-    guests = clean_int(data.get("guests"), "Guest count", package.min_guests, MAX_GUESTS)
+    guests = clean_int(data.get("guests"), "Guest count", max(1, package.min_guests or 1), MAX_GUESTS)
     style = clean_choice(data.get("service_style"), "Service style", SERVICE_STYLES)
     zone = clean_choice(data.get("zone"), "Area", ZONES)
 
@@ -153,6 +153,8 @@ def create_lead():
     except ValidationError as err:
         return _error(err)
 
+    # Check-then-insert: two simultaneous requests could both pass. Acceptable
+    # because leads start as "new"; only booked statuses count against the limit.
     if booked_count(event_date) >= MAX_EVENTS_PER_DAY:
         return _error("That date is fully booked. Please choose another date or call us.", 409)
 

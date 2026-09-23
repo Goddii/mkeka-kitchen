@@ -190,7 +190,7 @@ class Lead(db.Model):
     estimate_total = db.Column(db.Float)
 
     admin_notes = db.Column(db.Text)
-    created_at = db.Column(db.DateTime, default=utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow, index=True)
     updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
 
     package = db.relationship("Package")

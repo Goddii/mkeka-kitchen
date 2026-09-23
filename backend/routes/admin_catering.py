@@ -65,10 +65,16 @@ def apply_payload(model, payload, instance=None):
         for field, (kind, max_len) in fields.items()
         if field in payload
     }
+    # On create every required field must be present; on update, a required field
+    # that is sent must not be blanked out.
+    required = REQUIRED_FIELDS[model]
+    check = required if instance is None else [f for f in required if f in payload]
+    missing = [f for f in check if values.get(f) in (None, "")]
+    if missing:
+        raise ValidationError(f"Missing required field(s): {', '.join(missing)}.")
+    if model is Package and "min_guests" in values and values["min_guests"] < 1:
+        raise ValidationError("Minimum guests must be at least 1.")
     if instance is None:
-        missing = [f for f in REQUIRED_FIELDS[model] if values.get(f) in (None, "")]
-        if missing:
-            raise ValidationError(f"Missing required field(s): {', '.join(missing)}.")
         instance = model()
         db.session.add(instance)
     if "event_type" in values and values["event_type"] and values["event_type"] not in EVENT_TYPES:

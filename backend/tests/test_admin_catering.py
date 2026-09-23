@@ -87,3 +87,11 @@ def test_gallery_and_testimonial_crud(client, admin_headers):
     assert client.delete(f"/api/admin/gallery/{item['id']}", headers=admin_headers).status_code == 200
     assert client.delete("/api/admin/gallery/9999", headers=admin_headers).status_code == 404
     assert bad_rating.status_code == 400
+
+
+def test_update_cannot_blank_required_fields_or_zero_min_guests(client, admin_headers, package_id):
+    blank = client.put(f"/api/admin/packages/{package_id}", json={"slug": ""}, headers=admin_headers)
+    zero = client.put(f"/api/admin/packages/{package_id}", json={"min_guests": 0}, headers=admin_headers)
+
+    assert blank.status_code == 400 and "slug" in blank.json["error"]
+    assert zero.status_code == 400

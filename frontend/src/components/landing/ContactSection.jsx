@@ -3,6 +3,7 @@ import { Loader2, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api, apiError } from "../../api/client";
 import { BUSINESS } from "../../content/catering";
+import DemoNotice from "../DemoNotice";
 import { BUSINESS_WHATSAPP } from "../../constants";
 import Reveal from "./Reveal";
 
@@ -82,6 +83,7 @@ export default function ContactSection() {
               </label>
             </div>
             <p className="mt-3 text-[11px] text-mist">We only use your details to reply to you.</p>
+            <DemoNotice className="mt-3" />
             <button type="submit" disabled={state.status === "sending"} className="btn-primary mt-5 w-full">
               {state.status === "sending" && <Loader2 className="h-4 w-4 animate-spin" />}
               Send message

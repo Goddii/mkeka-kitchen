@@ -7,6 +7,7 @@ from flask import Blueprint, current_app, jsonify, request
 from models import Dish, Order, User, db
 from routes.guards import admin_required
 from seed_data import DISHE
+from demo_data import purge_demo_submissions
 from seed_catering import seed_catering
 
 admin_bp = Blueprint("admin", __name__)
@@ -142,4 +143,5 @@ def reseed():
         db.session.add(Dish(**data))
     db.session.commit()
     seed_catering(reset=True)
+    purge_demo_submissions(current_app.config, everything=True)
     return jsonify({"ok": True, "seeded": len(DISHE)})

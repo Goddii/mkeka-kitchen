@@ -15,6 +15,8 @@ export function useEstimate(form, packages) {
   useEffect(() => {
     if (!ready) {
       setEstimate(null);
+      setError(null);
+      setLoading(false);
       return undefined;
     }
     let cancelled = false;

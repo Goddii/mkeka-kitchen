@@ -30,7 +30,7 @@ Product docs: [PRD](docs/PRD.md) · [Gap analysis](docs/GAP-ANALYSIS.md) · [Ima
 - Refuses to start in production with default secrets, SQLite or wildcard CORS
 - Rate limits on login, registration, orders, leads, contact and likes
 - Server-side validation with length and quantity caps; prices are always computed on the server
-- Demo admin and "reset demo data" only when `DEMO_MODE=true`
+- Demo admin and "reset demo data" only when `DEMO_MODE=true`. In demo mode, visitor submissions are deleted after 24 hours and every form shows a "use sample details" notice, because the demo admin login is public. Turning demo mode off revokes the demo admin
 - Security headers (API and Vercel), code-split routes, error boundary, reduced-motion support
 
 ---
@@ -69,7 +69,7 @@ Vite proxies `/api` to Flask, so no CORS setup is needed locally.
 ## Tests
 
 ```bash
-cd backend && .venv/bin/python -m pytest --cov=.   # 51 tests, ~94% coverage
+cd backend && .venv/bin/python -m pytest --cov=.   # 55 tests, ~94% coverage
 cd frontend && npm test                             # 15 tests
 ```
 
@@ -90,7 +90,8 @@ CI (`.github/workflows/ci.yml`) runs both suites and the production build on eve
 3. On Vercel, import the repo with root `frontend/`. Set `VITE_API_URL=https://<render-app>.onrender.com/api`.
 4. If the API is not on `*.onrender.com`, update `connect-src` in `frontend/vercel.json`.
 5. Replace the placeholder domain in `public/robots.txt` and `public/sitemap.xml`.
-6. For a real client: set `DEMO_MODE=false`, `ADMIN_PHONE`/`ADMIN_PASSWORD`, and `VITE_DEMO_MODE=false`.
+6. For a real client: set `DEMO_MODE=false`, `ADMIN_PHONE`/`ADMIN_PASSWORD`, and `VITE_DEMO_MODE=false`. Preferably start from a fresh database.
+7. Rate limits use in-memory storage, so keep one gunicorn worker, or set `RATELIMIT_STORAGE_URI` to Redis before scaling out.
 
 See `.env.example` for every variable.
 

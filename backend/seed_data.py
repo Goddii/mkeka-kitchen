@@ -249,6 +249,7 @@ def _admin_credentials(config):
 
 def seed_if_empty(config):
     """Seed demo dishes, catering content and an admin user when the database is empty."""
+    from demo_data import revoke_demo_admin
     from seed_catering import seed_catering
     from validation import normalize_phone
 
@@ -257,6 +258,9 @@ def seed_if_empty(config):
             db.session.add(Dish(**data))
 
     seed_catering()
+
+    if not config.get("DEMO_MODE"):
+        revoke_demo_admin(DEMO_ADMIN_PHONE, DEMO_ADMIN_PASSWORD)
 
     phone, password = _admin_credentials(config)
     if phone and not User.query.filter_by(is_admin=True).first():

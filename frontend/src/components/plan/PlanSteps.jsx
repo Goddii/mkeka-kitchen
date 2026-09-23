@@ -1,4 +1,5 @@
 import { formatKES, isoDaysFromNow } from "../../utils/format";
+import DemoNotice from "../DemoNotice";
 import { ChoiceCard, Field, FieldError } from "./fields";
 
 const describedBy = (errors, name) => (errors[name] ? `${name}-error` : undefined);
@@ -183,6 +184,7 @@ export function StepDetails({ form, set, errors }) {
       <p className="text-[11px] text-mist sm:col-span-2">
         We use your details only to prepare and discuss this quote (Kenya Data Protection Act, 2019).
       </p>
+      <DemoNotice className="sm:col-span-2" />
     </div>
   );
 }
