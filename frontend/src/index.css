@@ -91,9 +91,16 @@
   background-repeat: no-repeat;
 }
 
-/* The hero name treatment — editorial typography.
-   LINE 1: thin serif, uppercase, tracked
+/* The hero name treatment — editorial typography (inspiration: thin line 1,
+   black line 2, same size, both sans).
+   LINE 1: thin sans, uppercase
    LINE 2: heavy sans, uppercase, tight */
+.hero-name-thin {
+  font-family: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 300;
+  letter-spacing: 0.015em;
+  line-height: 1.02;
+}
 .hero-name-serif {
   font-family: "Cormorant Garamond", Georgia, serif;
   font-weight: 300;
