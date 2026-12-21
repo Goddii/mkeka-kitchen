@@ -4,8 +4,8 @@
 
 :root {
   /* Quiet kitchen interior — the background should support, not dominate.
-     Use kitchen-reference.jpg: warm tones, large negative space, no distracting objects. */
-  --kitchen-bg: url("/kitchen-reference.jpg");
+     Use kitchen-hero.jpg: warm tones, large negative space, no distracting objects. */
+  --kitchen-bg: url("/kitchen-hero.jpg");
   --wall-tone: #d6cfc4;
 }
 
@@ -54,23 +54,30 @@
   }
 }
 
-/* Hero stage backdrop. Mobile fills the screen; desktop keeps the reference crop.
-   Mobile uses the generated kitchen; desktop still uses --kitchen-bg until a
-   high-resolution generated desktop kitchen replaces it (docs/IMAGE-PROMPTS.md, group A). */
+/* Hero stage backdrop — one bright kitchen photo on all screens, like the
+   reference. Mobile gets a light top wash so the title stays readable. */
 .kitchen-stage {
-  background-color: var(--wall-tone);
-  /* Ivory wash keeps the hero title legible over the busier portrait kitchen. */
-  background-image: linear-gradient(rgba(250, 247, 242, 0.62), rgba(250, 247, 242, 0.35)),
-    url("/generated/a/kitchen-mobile.jpg");
+  background-color: #faf7f2;
+  background-image: linear-gradient(
+      rgba(250, 247, 242, 0.55),
+      rgba(250, 247, 242, 0.28) 55%,
+      rgba(250, 247, 242, 0.3)
+    ),
+          url("/kitchen-hero.jpg");
   background-size: cover;
-  background-position: center bottom;
+  background-position: 34% center;
   background-repeat: no-repeat;
 }
 @media (min-width: 1024px) {
   .kitchen-stage {
-    background-image: var(--kitchen-bg);
-    background-size: 120% auto;
-    background-position: 40% center;
+    background-image: linear-gradient(
+        rgba(250, 247, 242, 0.16),
+        rgba(250, 247, 242, 0.04) 45%,
+        rgba(250, 247, 242, 0.1)
+      ),
+      url("/kitchen-hero.jpg");
+    background-size: cover;
+    background-position: 50% 55%;
   }
 }
 
