@@ -232,11 +232,14 @@ DISHE = {
     },
 }
 
-# Seeded photos replaced by generated artwork. Applied to existing databases only
-# where the dish still uses the old seeded path, so admin-chosen images are kept.
+# Older seeded paths replaced by the current dish photos. Applied to existing
+# databases only where the dish still uses the old seeded path, so admin-chosen
+# images are kept.
 IMAGE_UPGRADES = {
-    f"/dishes/{slug}.jpg": f"/generated/b/{slug}-640.webp"
-    for slug in ("pilau-biriyani", "githeri-deluxe", "samaki-kupaka", "mango-juice", "chai-masala")
+    **{
+        f"/generated/b/{slug}-640.webp": f"/dishes/{slug}.jpg"
+        for slug in ("pilau-biriyani", "githeri-deluxe", "samaki-kupaka", "mango-juice", "chai-masala")
+    },
 }
 
 DEMO_ADMIN_PHONE = "254700000000"
