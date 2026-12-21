@@ -26,3 +26,9 @@ frontend/coverage/
 
 # Raw generated artwork (processed copies live in frontend/public/generated/)
 frontend/assets-src/
+
+# Local tooling and working notes
+.claude/
+.agents/
+skills-lock.json
+Mkeka-implementation-prompt.md
