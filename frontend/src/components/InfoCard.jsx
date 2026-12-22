@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Heart, Star } from "lucide-react";
 import { api } from "../api/client";
+import { formatKES } from "../utils/format";
 import { useToast } from "./Toast";
 
 const LIKES_KEY = "mkeka_liked_dishes";
@@ -162,8 +163,11 @@ export default function InfoCard({ dish }) {
           <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} />
           {likeCount.toLocaleString()} likes
         </button>
-        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-mist">
-          #{dish.rank} most loved
+        <span className="text-sm font-semibold text-ink">
+          {formatKES(dish.price)}
+          <span className="ml-1 text-[11px] font-medium uppercase tracking-[0.12em] text-mist">
+            per plate
+          </span>
         </span>
       </div>
     </motion.aside>
