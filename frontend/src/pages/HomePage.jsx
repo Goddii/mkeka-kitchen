@@ -56,8 +56,8 @@ export default function HomePage() {
         onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
-        aria-label="Featured dishes"
-        className="relative z-10 min-h-[100dvh] pb-10 lg:h-[100dvh] lg:min-h-[640px] lg:pb-0"
+        aria-label="Mkeka Kitchen — featured dishes"
+        className="relative z-10 min-h-[100dvh] max-lg:pb-12 lg:h-[100dvh] lg:min-h-[640px]"
       >
         <div className="mx-auto flex h-full max-w-7xl flex-col items-center px-5 pt-20 lg:relative lg:flex-row lg:items-start lg:gap-8 lg:px-8 lg:pt-0">
           {/* Top-right controls */}
