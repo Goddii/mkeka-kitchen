@@ -91,12 +91,12 @@ export default function HomePage() {
               dishes={dishes}
               activeIndex={activeIndex}
               onSelect={handleSelect}
-              className="relative mt-10 w-full max-w-md lg:absolute lg:bottom-20 lg:left-1/2 lg:mt-0 lg:w-auto lg:max-w-none lg:-translate-x-1/2"
+              className="relative mt-8 w-full max-w-md lg:absolute lg:bottom-24 lg:left-1/2 lg:mt-0 lg:w-auto lg:max-w-none lg:-translate-x-1/2"
             />
           )}
 
           {/* Bottom nav — quiet utility bar */}
-          <BottomNav className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-4 lg:absolute lg:bottom-5 lg:left-1/2 lg:-translate-x-1/2" />
+          <BottomNav className="relative mt-4 lg:absolute lg:bottom-5 lg:left-1/2 lg:mt-0 lg:-translate-x-1/2" />
         </div>
       </main>
 
