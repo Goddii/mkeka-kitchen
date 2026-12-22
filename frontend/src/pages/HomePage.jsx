@@ -13,6 +13,8 @@ import VerticalPagination from "../components/VerticalPagination";
 import BottomNav from "../components/BottomNav";
 
 const AUTO_ROTATE_MS = 7000;
+const REDUCED_MOTION =
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function HomePage() {
   const { dishes: allDishes, loading } = useDishes();
@@ -27,7 +29,7 @@ export default function HomePage() {
   }, [dishes.length]);
 
   useEffect(() => {
-    if (paused || dishes.length < 2) return;
+    if (paused || dishes.length < 2 || REDUCED_MOTION) return;
     const timer = setTimeout(() => {
       setActiveIndex((i) => (i + 1) % dishes.length);
     }, AUTO_ROTATE_MS);
