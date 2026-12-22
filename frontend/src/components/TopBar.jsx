@@ -13,7 +13,7 @@ import {
   X,
   CupSoda,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useCart } from "../hooks/useCart";
 import { BUSINESS_WHATSAPP } from "../constants";
@@ -54,7 +54,7 @@ export default function TopBar({ quiet = false }) {
       <header
         className={`z-40 ${
           quiet
-            ? "max-lg:fixed max-lg:inset-x-0 max-lg:top-0 lg:absolute lg:right-0 lg:top-0"
+            ? "fixed inset-x-0 top-0 lg:absolute"
             : "fixed inset-x-0 top-0"
         }`}
       >
@@ -63,6 +63,17 @@ export default function TopBar({ quiet = false }) {
             quiet ? "px-5 py-4 lg:px-8 lg:py-5" : "mx-auto max-w-7xl px-4 py-4 lg:px-8"
           }`}
         >
+          {quiet && (
+            <Link to="/" aria-label="Mkeka Kitchen home" className="mr-auto flex items-baseline gap-2 pl-1">
+              <span className="font-serif text-[26px] font-medium leading-none tracking-tight text-ink">
+                Mkeka
+              </span>
+              <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-stone">
+                Kitchen
+              </span>
+            </Link>
+          )}
+
           <div className="flex items-center gap-0.5 sm:gap-1">
             <AnimatePresence>
               {searchOpen && (
