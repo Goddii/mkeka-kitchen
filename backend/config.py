@@ -68,6 +68,13 @@ class Config:
     # Flat delivery fee in KES (shown and charged server-side)
     DELIVERY_FEE = float(os.getenv("DELIVERY_FEE", "200"))
 
+    # Cloudinary: stores dish photos uploaded from the admin panel.
+    # Uploads are off until all three keys are set.
+    CLOUDINARY_CLOUD_NAME = os.getenv("CLOUDINARY_CLOUD_NAME", "")
+    CLOUDINARY_API_KEY = os.getenv("CLOUDINARY_API_KEY", "")
+    CLOUDINARY_API_SECRET = os.getenv("CLOUDINARY_API_SECRET", "")
+    CLOUDINARY_FOLDER = os.getenv("CLOUDINARY_FOLDER", "mkeka/dishes")
+
 
 class TestingConfig(Config):
     APP_ENV = "testing"

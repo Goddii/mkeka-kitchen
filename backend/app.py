@@ -27,6 +27,16 @@ def _migrate_schema():
     from sqlalchemy import inspect, text
 
     insp = inspect(db.engine)
+    if "orders" in insp.get_table_names():
+        cols = {c["name"] for c in insp.get_columns("orders")}
+        for col, ddl in (
+            ("driver_id", "INTEGER"),
+            ("delivery_lat", "REAL"),
+            ("delivery_lng", "REAL"),
+        ):
+            if col not in cols:
+                db.session.execute(text(f"ALTER TABLE orders ADD COLUMN {col} {ddl}"))
+        db.session.commit()
     if "dishes" in insp.get_table_names():
         cols = {c["name"] for c in insp.get_columns("dishes")}
         if "chef_venue" not in cols:
@@ -69,6 +79,7 @@ def create_app(config_class=Config):
     from routes.admin import admin_bp
     from routes.admin_catering import admin_catering_bp
     from routes.auth import auth_bp
+    from routes.drivers import drivers_bp
     from routes.catering import catering_bp
     from routes.dishes import dishes_bp
     from routes.orders import orders_bp
@@ -79,6 +90,7 @@ def create_app(config_class=Config):
     app.register_blueprint(catering_bp, url_prefix="/api")
     app.register_blueprint(admin_bp, url_prefix="/api/admin")
     app.register_blueprint(admin_catering_bp, url_prefix="/api/admin")
+    app.register_blueprint(drivers_bp, url_prefix="/api/driver")
 
     @app.before_request
     def expire_demo_submissions():

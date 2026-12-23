@@ -41,6 +41,53 @@ def test_admin_orders_stats_and_status_flow(client, admin_headers):
     assert stats["total_orders"] == 1 and stats["by_status"]["preparing"] == 1
 
 
+def test_upload_requires_admin_and_valid_image(client, admin_headers, app, monkeypatch):
+    import io
+
+    assert client.post("/api/admin/uploads/image").status_code == 401
+    unconfigured = client.post("/api/admin/uploads/image", headers=admin_headers)
+    assert unconfigured.status_code == 503 and "Cloudinary" in unconfigured.json["error"]
+
+    monkeypatch.setitem(app.config, "CLOUDINARY_CLOUD_NAME", "demo")
+    monkeypatch.setitem(app.config, "CLOUDINARY_API_KEY", "key")
+    monkeypatch.setitem(app.config, "CLOUDINARY_API_SECRET", "secret")
+    no_file = client.post("/api/admin/uploads/image", headers=admin_headers)
+    bad_type = client.post(
+        "/api/admin/uploads/image",
+        data={"file": (io.BytesIO(b"hello"), "notes.txt", "text/plain")},
+        headers=admin_headers,
+    )
+
+    assert no_file.status_code == 400
+    assert bad_type.status_code == 400 and "JPG" in bad_type.json["error"]
+
+
+def test_upload_returns_cloudinary_url(client, admin_headers, app, monkeypatch):
+    import io
+
+    from routes import admin as admin_routes
+
+    monkeypatch.setitem(app.config, "CLOUDINARY_CLOUD_NAME", "demo")
+    monkeypatch.setitem(app.config, "CLOUDINARY_API_KEY", "key")
+    monkeypatch.setitem(app.config, "CLOUDINARY_API_SECRET", "secret")
+    seen = {}
+
+    def fake_upload(config, file_bytes, content_type):
+        seen["bytes"], seen["type"] = file_bytes, content_type
+        return {"url": "https://res.cloudinary.com/demo/image/upload/dish.jpg", "public_id": "mkeka/dishes/dish"}
+
+    monkeypatch.setattr(admin_routes, "upload_image", fake_upload)
+    res = client.post(
+        "/api/admin/uploads/image",
+        data={"file": (io.BytesIO(b"\xff\xd8\xffjpg"), "dish.jpg", "image/jpeg")},
+        headers=admin_headers,
+    )
+
+    assert res.status_code == 201
+    assert res.json["url"].startswith("https://res.cloudinary.com/")
+    assert seen == {"bytes": b"\xff\xd8\xffjpg", "type": "image/jpeg"}
+
+
 def test_seeded_photo_paths_are_upgraded_but_custom_images_kept(app):
     from models import Dish, db
     from seed_data import IMAGE_UPGRADES, seed_if_empty

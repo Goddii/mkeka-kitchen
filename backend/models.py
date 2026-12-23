@@ -97,6 +97,9 @@ class Order(db.Model):
     delivery_address = db.Column(db.Text, nullable=True)
     delivery_date = db.Column(db.DateTime, nullable=True)  # catering events
     special_notes = db.Column(db.Text, nullable=True)
+    driver_id = db.Column(db.Integer, db.ForeignKey("drivers.id"), nullable=True)
+    delivery_lat = db.Column(db.Float, nullable=True)
+    delivery_lng = db.Column(db.Float, nullable=True)
 
     def items_list(self):
         try:
@@ -119,6 +122,9 @@ class Order(db.Model):
             "delivery_address": self.delivery_address,
             "delivery_date": self.delivery_date.isoformat() if self.delivery_date else None,
             "special_notes": self.special_notes,
+            "driver_id": self.driver_id,
+            "delivery_lat": self.delivery_lat,
+            "delivery_lng": self.delivery_lng,
         }
 
 
@@ -268,3 +274,37 @@ class Testimonial(db.Model):
             "is_published": self.is_published,
             "sort_order": self.sort_order,
         }
+
+
+class Driver(db.Model):
+    """A delivery driver who shares their location from a phone browser."""
+
+    __tablename__ = "drivers"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    phone = db.Column(db.String(20))
+    vehicle = db.Column(db.String(80))
+    is_active = db.Column(db.Boolean, default=True)
+    share_token = db.Column(db.String(64), unique=True, nullable=False)
+    last_lat = db.Column(db.Float, nullable=True)
+    last_lng = db.Column(db.Float, nullable=True)
+    last_seen_at = db.Column(db.DateTime, nullable=True)
+    created_at = db.Column(db.DateTime, default=utcnow)
+
+    def to_dict(self, include_token=False):
+        data = {
+            "id": self.id,
+            "name": self.name,
+            "phone": self.phone,
+            "vehicle": self.vehicle,
+            "is_active": self.is_active,
+            "last_lat": self.last_lat,
+            "last_lng": self.last_lng,
+            "last_seen_at": self.last_seen_at.isoformat() if self.last_seen_at else None,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+        if include_token:
+            data["share_token"] = self.share_token
+            data["share_url"] = f"/driver/share?token={self.share_token}"
+        return data

@@ -28,3 +28,11 @@ services:
         value: "254700000000"
       - key: DELIVERY_FEE
         value: "200"
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: "mkeka/dishes"

@@ -5,7 +5,18 @@ import { formatKES } from "../../utils/format";
 export default function CateringStats({ onOpenTab }) {
   const { data, error } = useApi("/admin/catering-stats");
   if (error) return <p className="text-sm text-danger">{error}</p>;
-  if (!data) return <div className="h-28 animate-pulse rounded-card bg-white/60" aria-hidden="true" />;
+  if (!data) {
+    return (
+      <section className="card p-6" aria-hidden="true">
+        <div className="h-5 w-40 animate-pulse rounded bg-black/5" />
+        <div className="mt-4 space-y-3">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-9 animate-pulse rounded bg-black/5" />
+          ))}
+        </div>
+      </section>
+    );
+  }
 
   const cards = [
     { label: "New quote requests", value: data.leads_by_status.new, icon: Inbox, tab: "leads" },
@@ -15,14 +26,27 @@ export default function CateringStats({ onOpenTab }) {
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      {cards.map((card) => (
-        <button key={card.label} onClick={() => onOpenTab(card.tab)} className="card p-5 text-left transition hover:shadow-card-hover">
-          <card.icon className="h-5 w-5 text-gold" />
-          <p className="mt-3 text-2xl font-bold tracking-tight">{card.value}</p>
-          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-mist">{card.label}</p>
-        </button>
-      ))}
-    </div>
+    <section className="card p-6">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold text-stone">Catering pipeline</h2>
+        <span className="text-xs text-stone">Tap a row to open</span>
+      </div>
+      <ul className="mt-4 divide-y divide-black/5">
+        {cards.map((card) => (
+          <li key={card.label}>
+            <button
+              onClick={() => onOpenTab(card.tab)}
+              className="flex w-full items-center gap-3 py-3 text-left transition-colors duration-150 hover:bg-black/[0.03] active:scale-[0.99]"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-field bg-gold/10 text-gold">
+                <card.icon className="h-4 w-4" />
+              </span>
+              <span className="flex-1 text-sm font-medium text-stone">{card.label}</span>
+              <span className="text-lg font-semibold tabular-nums">{card.value}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

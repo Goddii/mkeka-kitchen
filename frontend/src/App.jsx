@@ -12,6 +12,7 @@ const PlanEventPage = lazy(() => import("./pages/PlanEventPage"));
 const OrderSuccessPage = lazy(() => import("./pages/OrderSuccessPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const AdminPanel = lazy(() => import("./pages/AdminPanel"));
+const DriverSharePage = lazy(() => import("./pages/DriverSharePage"));
 
 const HASH_SCROLL_DELAY_MS = 100;
 
@@ -48,6 +49,7 @@ export default function App() {
             <Route path="/order-success/:id" element={<OrderSuccessPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/admin" element={<AdminPanel />} />
+            <Route path="/driver/share" element={<DriverSharePage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>
         </Suspense>
