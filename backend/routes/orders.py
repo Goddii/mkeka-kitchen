@@ -182,11 +182,11 @@ def whatsapp_summary(order_id):
     if not can_access_order(order, phone=data.get("phone")):
         return jsonify({"error": "You can only view your own order summary."}), 403
 
-    business = current_app.config["BUSINESS_WHATSAPP"]
+    target = normalize_phone(order.guest_phone) or current_app.config["BUSINESS_WHATSAPP"]
     message = build_whatsapp_message(order)
     encoded = quote(message)
     return jsonify({
         "message": message,
-        "app_url": f"whatsapp://send?phone={business}&text={encoded}",
-        "web_url": f"https://web.whatsapp.com/send?phone={business}&text={encoded}",
+        "app_url": f"whatsapp://send?phone={target}&text={encoded}",
+        "web_url": f"https://web.whatsapp.com/send?phone={target}&text={encoded}",
     })

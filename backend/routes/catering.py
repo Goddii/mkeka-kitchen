@@ -27,6 +27,7 @@ from validation import (
     clean_int,
     clean_phone,
     clean_text,
+    normalize_phone,
     parse_iso_date,
 )
 
@@ -81,8 +82,10 @@ def build_lead_whatsapp(lead):
     return "\n".join(lines)
 
 
-def wa_link(message):
-    return f"https://wa.me/{current_app.config['BUSINESS_WHATSAPP']}?text={quote(message)}"
+def wa_link(message, phone=None):
+    """Chat link that opens WhatsApp on the given number, or the business line."""
+    target = normalize_phone(phone) or current_app.config["BUSINESS_WHATSAPP"]
+    return f"https://wa.me/{target}?text={quote(message)}"
 
 
 def _save_lead(lead):
@@ -164,7 +167,7 @@ def create_lead():
     lead.package = package
     _save_lead(lead)
 
-    return jsonify({"lead": lead.to_dict(), "whatsapp_url": wa_link(build_lead_whatsapp(lead))}), 201
+    return jsonify({"lead": lead.to_dict(), "whatsapp_url": wa_link(build_lead_whatsapp(lead), lead.phone)}), 201
 
 
 @catering_bp.post("/contact")
