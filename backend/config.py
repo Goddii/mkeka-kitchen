@@ -23,9 +23,12 @@ def env_list(name, default=""):
 
 
 def normalize_db_url(url):
-    """Render/Heroku hand out postgres:// URLs; SQLAlchemy needs postgresql://."""
-    if url and url.startswith("postgres://"):
-        return "postgresql+psycopg2://" + url[len("postgres://"):]
+    """Force the psycopg 3 driver for Render/Neon PostgreSQL URLs."""
+    if not url:
+        return url
+    for prefix in ("postgres://", "postgresql://", "postgresql+psycopg2://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
     return url
 
 
